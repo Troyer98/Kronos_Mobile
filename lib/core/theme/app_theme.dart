@@ -24,7 +24,7 @@ class AppTheme {
           titleTextStyle: AppTextStyles.appBarTitle,
           iconTheme: const IconThemeData(color: Colors.white),
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           elevation: 2,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           color: Colors.white,
@@ -77,7 +77,7 @@ class AppTheme {
             color: AppColors.textPrimaryDark,
           ),
         ),
-        cardTheme: CardTheme(
+        cardTheme: CardThemeData(
           elevation: 2,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           color: AppColors.surfaceDark,
