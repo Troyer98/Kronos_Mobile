@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../providers/auth_provider.dart';
+import '../../../../routes/route_names.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -33,7 +36,14 @@ class _SplashPageState extends State<SplashPage>
   Future<void> _navigate() async {
     await Future.delayed(const Duration(seconds: 2));
     if (!mounted) return;
-    // Navigation is handled by AppRouter based on auth state
+
+    final authProvider = context.read<AuthProvider>();
+    await authProvider.checkAuthStatus();
+    if (!mounted) return;
+
+    final nextRoute =
+        authProvider.isAuthenticated ? RouteNames.home : RouteNames.login;
+    Navigator.of(context).pushReplacementNamed(nextRoute);
   }
 
   @override

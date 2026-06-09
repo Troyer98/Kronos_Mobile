@@ -25,9 +25,18 @@ class AppTheme {
           iconTheme: const IconThemeData(color: Colors.white),
         ),
         cardTheme: CardThemeData(
-          elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          color: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: AppColors.border, width: 1),
+          ),
+          color: AppColors.card,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: AppColors.card,
+          labelTextStyle: WidgetStateProperty.all(
+            AppTextStyles.labelMedium,
+          ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
@@ -62,7 +71,7 @@ class AppTheme {
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
           brightness: Brightness.dark,
-          primary: AppColors.primaryLight,
+          primary: AppColors.primary,
           secondary: AppColors.secondary,
           error: AppColors.error,
           surface: AppColors.surfaceDark,
@@ -78,9 +87,18 @@ class AppTheme {
           ),
         ),
         cardTheme: CardThemeData(
-          elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: AppColors.sidebarBorder, width: 1),
+          ),
           color: AppColors.surfaceDark,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: AppColors.surfaceDark,
+          labelTextStyle: WidgetStateProperty.all(
+            AppTextStyles.labelMedium,
+          ),
         ),
         textTheme: AppTextStyles.textTheme,
       );

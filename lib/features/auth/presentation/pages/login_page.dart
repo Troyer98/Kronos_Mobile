@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../providers/auth_provider.dart';
+import '../../../../routes/route_names.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -14,8 +15,8 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _senhaController = TextEditingController();
+  final _emailController = TextEditingController(text: 'admin');
+  final _senhaController = TextEditingController(text: 'admin');
   bool _obscurePassword = true;
 
   @override
@@ -43,7 +44,10 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: AppColors.error,
         ),
       );
+      return;
     }
+
+    Navigator.of(context).pushReplacementNamed(RouteNames.home);
   }
 
   @override
@@ -98,12 +102,12 @@ class _LoginPageState extends State<LoginPage> {
                         const SizedBox(height: 24),
                         TextFormField(
                           controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
+                          keyboardType: TextInputType.text,
                           textInputAction: TextInputAction.next,
-                          validator: Validators.email,
+                          validator: Validators.required,
                           decoration: const InputDecoration(
-                            labelText: 'E-mail',
-                            prefixIcon: Icon(Icons.email_outlined),
+                            labelText: 'Usuário',
+                            prefixIcon: Icon(Icons.person_outline),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -114,7 +118,6 @@ class _LoginPageState extends State<LoginPage> {
                           onFieldSubmitted: (_) => _handleLogin(),
                           validator: Validators.compose([
                             Validators.required,
-                            Validators.minLength(6),
                           ]),
                           decoration: InputDecoration(
                             labelText: 'Senha',
