@@ -44,12 +44,12 @@ class _AppShellState extends State<AppShell> {
             if (widget.subtitle != null)
               Text(
                 widget.subtitle!,
-                style: AppTextStyles.caption.copyWith(color: Colors.white70),
+                style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
               ),
           ],
         ),
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.textPrimary,
         elevation: 0,
         actions: [
           ...(widget.appBarActions ?? []),
@@ -112,7 +112,7 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
         child: NavigationBar(
-          backgroundColor: AppColors.card,
+          backgroundColor: Color(0xFF7A5D3A),
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.dashboard_outlined),

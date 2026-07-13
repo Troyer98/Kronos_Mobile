@@ -24,3 +24,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/k_logo.png
+    - assets/images/kronos_logo.png
+    - assets/images/k_logo.ico

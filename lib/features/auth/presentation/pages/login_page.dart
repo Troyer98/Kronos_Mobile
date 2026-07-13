@@ -62,18 +62,11 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               const SizedBox(height: 48),
               Center(
-                child: Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Icon(
-                    Icons.business_center_rounded,
-                    size: 48,
-                    color: Colors.white,
-                  ),
+                child: Image.asset(
+                  'assets/images/k_logo.png',
+                  width: 100,
+                  height: 100,
+                  fit: BoxFit.contain,
                 ),
               ),
               const SizedBox(height: 16),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_text_styles.dart';
 import '../../../../routes/route_names.dart';
 
 class ApontamentosPage extends StatefulWidget {

@@ -55,7 +55,7 @@ class _SplashPageState extends State<SplashPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.background,
       body: Center(
         child: FadeTransition(
           opacity: _fadeAnimation,
@@ -64,24 +64,17 @@ class _SplashPageState extends State<SplashPage>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(
-                    Icons.business_center_rounded,
-                    size: 60,
-                    color: AppColors.primary,
-                  ),
+                Image.asset(
+                  'assets/images/kronos_logo.png',
+                  width: 150,
+                  height: 150,
+                  fit: BoxFit.contain,
                 ),
                 const SizedBox(height: 24),
                 Text(
                   'KRONOS',
                   style: AppTextStyles.h1.copyWith(
-                    color: Colors.white,
+                    color: AppColors.primary,
                     letterSpacing: 6,
                     fontWeight: FontWeight.bold,
                   ),
@@ -89,14 +82,14 @@ class _SplashPageState extends State<SplashPage>
                 const SizedBox(height: 8),
                 Text(
                   'Sistema de Gestão Empresarial',
-                  style: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.mutedForeground),
                 ),
                 const SizedBox(height: 48),
                 const SizedBox(
                   width: 32,
                   height: 32,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: AppColors.primary,
                     strokeWidth: 2,
                   ),
                 ),

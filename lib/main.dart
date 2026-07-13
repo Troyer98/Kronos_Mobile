@@ -8,6 +8,7 @@ import 'providers/empresa_provider.dart';
 import 'providers/menu_provider.dart';
 import 'providers/tema_provider.dart';
 import 'providers/dashboard_provider.dart';
+import 'providers/pedidos_provider.dart';
 import 'routes/app_router.dart';
 import 'routes/route_names.dart';
 
@@ -30,6 +31,7 @@ class KronosApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => EmpresaProvider()),
         ChangeNotifierProvider(create: (_) => MenuProvider()),
         ChangeNotifierProvider(create: (_) => DashboardProvider()),
+        ChangeNotifierProvider(create: (_) => PedidosProvider()),
       ],
       child: Consumer<TemaProvider>(
         builder: (context, temaProvider, _) {

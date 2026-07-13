@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/helpers.dart';
+import '../../../../providers/pedidos_provider.dart';
+import '../../../../routes/route_names.dart';
+import '../../../../core/models/pedido.dart';
 
 class PedidoDetalhePage extends StatefulWidget {
   final String pedidoId;
@@ -14,11 +18,14 @@ class PedidoDetalhePage extends StatefulWidget {
 class _PedidoDetalhePageState extends State<PedidoDetalhePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  Pedido? _pedido;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _carregarPedido());
   }
 
   @override
@@ -27,13 +34,72 @@ class _PedidoDetalhePageState extends State<PedidoDetalhePage>
     super.dispose();
   }
 
+  Future<void> _carregarPedido() async {
+    setState(() => _isLoading = true);
+    final provider = context.read<PedidosProvider>();
+    final pedido = await provider.carregarPedidoDetalhe(widget.pedidoId);
+    if (!mounted) return;
+    setState(() {
+      _pedido = pedido;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _atualizarStatus(PedidosProvider provider, String novoStatus) async {
+    final pedido = _pedido;
+    if (pedido == null) return;
+
+    await provider.atualizarStatusPedido(pedido.id, novoStatus);
+    if (!mounted) return;
+    await _carregarPedido();
+  }
+
+  String _statusLabel(String status) {
+    const labels = {
+      'A': 'Aberto',
+      'P': 'Produção',
+      'R': 'Pronto',
+      'E': 'Entregue',
+      'C': 'Cancelado',
+    };
+    return labels[status] ?? status;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final provider = context.read<PedidosProvider>();
+
+    if (_isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text('Pedido #${widget.pedidoId}')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final pedido = _pedido;
+    if (pedido == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text('Pedido #${widget.pedidoId}')),
+        body: const Center(child: Text('Pedido não encontrado.')),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Pedido #${widget.pedidoId}'),
+        title: Text('Pedido #${pedido.codigo.isEmpty ? pedido.id : pedido.codigo}'),
         actions: [
-          IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () async {
+              await Navigator.pushNamed(
+                context,
+                RouteNames.pedidoForm,
+                arguments: {'id': pedido.id},
+              );
+              if (!context.mounted) return;
+              await _carregarPedido();
+            },
+          ),
           PopupMenuButton<String>(
             onSelected: (value) async {
               if (value == 'cancelar') {
@@ -44,12 +110,12 @@ class _PedidoDetalhePageState extends State<PedidoDetalhePage>
                   confirmText: 'Cancelar Pedido',
                 );
                 if (confirmed == true && mounted) {
-                  // handle cancellation
+                  await provider.cancelarPedido(pedido.id);
+                  await _carregarPedido();
                 }
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'imprimir', child: Text('Imprimir')),
               const PopupMenuItem(value: 'cancelar', child: Text('Cancelar Pedido')),
             ],
           ),
@@ -59,27 +125,93 @@ class _PedidoDetalhePageState extends State<PedidoDetalhePage>
           tabs: const [
             Tab(text: 'Informações'),
             Tab(text: 'Itens'),
-            Tab(text: 'Histórico'),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
-          _buildInfoTab(),
-          _buildItensTab(),
-          _buildHistoricoTab(),
+          _buildInfoTab(provider, pedido),
+          _buildItensTab(provider, pedido),
         ],
       ),
-      bottomNavigationBar: _buildStatusBar(),
+      bottomNavigationBar: _buildStatusBar(provider, pedido),
     );
   }
 
-  Widget _buildInfoTab() => const Center(child: Text('Informações do Pedido'));
-  Widget _buildItensTab() => const Center(child: Text('Itens do Pedido'));
-  Widget _buildHistoricoTab() => const Center(child: Text('Histórico'));
+  Widget _buildInfoTab(PedidosProvider provider, Pedido pedido) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _buildInfoCard('Cliente', pedido.nomeCliente ?? '-'),
+        _buildInfoCard('Status', pedido.getStatusLabel()),
+        _buildInfoCard('Data do pedido', provider.formatarData(pedido.dataPedido)),
+        _buildInfoCard('Data de entrega', provider.formatarData(pedido.dataEntrega)),
+        _buildInfoCard('Forma de pagamento', pedido.metodoPagamento ?? '-'),
+        _buildInfoCard('Observação', (pedido.observacao?.isNotEmpty ?? false) ? pedido.observacao! : '-'),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Resumo Financeiro', style: AppTextStyles.labelLarge),
+                const SizedBox(height: 8),
+                Text('Total itens: ${provider.formatarDinheiro(pedido.vlTotalItens)}'),
+                Text('Desconto: ${provider.formatarDinheiro(pedido.vlDesconto)}'),
+                Text('Acréscimo: ${provider.formatarDinheiro(pedido.vlAcrescimo)}'),
+                Text(
+                  'Total do pedido: ${provider.formatarDinheiro(pedido.vlTotalPedido)}',
+                  style: AppTextStyles.labelLarge,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-  Widget _buildStatusBar() {
+  Widget _buildInfoCard(String title, String value) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        title: Text(title, style: AppTextStyles.labelMedium),
+        subtitle: Text(value, style: AppTextStyles.bodyMedium),
+      ),
+    );
+  }
+
+  Widget _buildItensTab(PedidosProvider provider, Pedido pedido) {
+    final itens = pedido.itens ?? [];
+    if (itens.isEmpty) {
+      return const Center(child: Text('Nenhum item encontrado para este pedido.'));
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: itens.length,
+      itemBuilder: (context, index) {
+        final item = itens[index];
+        return Card(
+          margin: const EdgeInsets.only(bottom: 10),
+          child: ListTile(
+            title: Text(item.dsProduto ?? 'Produto ${item.idProduto}'),
+            subtitle: Text('Qtd ${item.quantidade} • Unitário ${provider.formatarDinheiro(item.vlItem)}'),
+            trailing: Text(
+              provider.formatarDinheiro(item.vlTotal),
+              style: AppTextStyles.labelLarge,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStatusBar(PedidosProvider provider, Pedido pedido) {
+    final proximoStatus = provider.getProximoStatus(pedido.status);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -96,7 +228,7 @@ class _PedidoDetalhePageState extends State<PedidoDetalhePage>
               border: Border.all(color: AppColors.pedidoEmProducao),
             ),
             child: Text(
-              'Em Produção',
+              pedido.getStatusLabel(),
               style: TextStyle(
                 color: AppColors.pedidoEmProducao,
                 fontWeight: FontWeight.w600,
@@ -105,9 +237,15 @@ class _PedidoDetalhePageState extends State<PedidoDetalhePage>
           ),
           const Spacer(),
           ElevatedButton(
-            onPressed: () {},
+            onPressed: proximoStatus.isEmpty
+                ? null
+                : () => _atualizarStatus(provider, proximoStatus),
             style: ElevatedButton.styleFrom(minimumSize: const Size(120, 40)),
-            child: const Text('Atualizar Status'),
+            child: Text(
+              proximoStatus.isEmpty
+                  ? 'Sem avanço'
+                  : 'Ir para ${_statusLabel(proximoStatus)}',
+            ),
           ),
         ],
       ),

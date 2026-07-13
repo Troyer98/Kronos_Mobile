@@ -5,7 +5,9 @@ class AppConstants {
   static const String appVersion = '1.0.0';
 
   // API
-  static const String baseUrl = 'https://api.kronos.com.br/v1';
+  // Local development: 'http://localhost:8080/v1'
+  // Production: 'https://api.kronos.com.br/v1'
+  static const String baseUrl = 'http://localhost:8080/v1';
 
   // Pagination
   static const int defaultPageSize = 20;

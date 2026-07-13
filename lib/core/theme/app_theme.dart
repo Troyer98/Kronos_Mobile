@@ -16,13 +16,13 @@ class AppTheme {
           surface: AppColors.surfaceLight,
           onSurface: AppColors.textPrimary,
         ),
-        scaffoldBackgroundColor: AppColors.backgroundLight,
+        scaffoldBackgroundColor: AppColors.background,
         appBarTheme: AppBarTheme(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
-          titleTextStyle: AppTextStyles.appBarTitle,
-          iconTheme: const IconThemeData(color: Colors.white),
+          titleTextStyle: AppTextStyles.appBarTitle.copyWith(color: AppColors.textPrimary),
+          iconTheme: IconThemeData(color: AppColors.textPrimary),
         ),
         cardTheme: CardThemeData(
           elevation: 0,
@@ -41,7 +41,7 @@ class AppTheme {
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textPrimary,
             minimumSize: const Size(double.infinity, 48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             textStyle: AppTextStyles.button,
@@ -51,7 +51,7 @@ class AppTheme {
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.primary,
             minimumSize: const Size(double.infinity, 48),
-            side: const BorderSide(color: AppColors.primary),
+            side: BorderSide(color: AppColors.primary, width: 2),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             textStyle: AppTextStyles.button,
           ),
@@ -60,9 +60,13 @@ class AppTheme {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: AppColors.inputBackground,
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: AppColors.border),
+          ),
         ),
-        dividerTheme: const DividerThemeData(color: AppColors.divider, thickness: 1),
+        dividerTheme: DividerThemeData(color: AppColors.divider, thickness: 1),
         textTheme: AppTextStyles.textTheme,
       );
 

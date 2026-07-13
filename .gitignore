@@ -1,0 +1,27 @@
+# Environment variables (contains sensitive credentials)
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# Dart/Server
+.packages
+*.lock
+pubspec.lock
+
+# IDE
+*.swp
+*.swo
+*~
+.DS_Store

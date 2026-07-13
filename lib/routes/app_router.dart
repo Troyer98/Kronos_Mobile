@@ -45,7 +45,13 @@ class AppRouter {
       case RouteNames.pedidos:
         return _buildRoute(const PedidosPage(), settings);
       case RouteNames.pedidoDetalhe:
-        final id = args?['id'] as String? ?? '';
+        final dynamic rawArgs = settings.arguments;
+        String id = '';
+        if (rawArgs is Map<String, dynamic>) {
+          id = rawArgs['id']?.toString() ?? '';
+        } else if (rawArgs is String) {
+          id = rawArgs;
+        }
         return _buildRoute(PedidoDetalhePage(pedidoId: id), settings);
       case RouteNames.pedidoForm:
         return _buildRoute(PedidoFormPage(pedidoId: args?['id'] as String?), settings);
